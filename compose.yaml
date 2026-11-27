@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: jira
+      MYSQL_USER: jira
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_bin"]
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+  jira:
+    image: haxqer/jira:9.17.5
+    depends_on:
+      - mysql
+    environment:
+      JVM_MINIMUM_MEMORY: 1g
+      JVM_MAXIMUM_MEMORY: 2g
+      JVM_CODE_CACHE_ARGS: '-XX:InitialCodeCacheSize=128m -XX:ReservedCodeCacheSize=512m'
+    ports:
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - jira_data:/var/jira
+    restart: unless-stopped
+volumes:
+  mysql_data:
+  jira_data:
